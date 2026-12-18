@@ -60,6 +60,7 @@ java_sdk_library {
     visibility: [
         "//build/soong/java/core-libraries",
         "//libcore/mmodules/core_platform_api",
+        "//external/conscrypt/nsc/tests",
     ],
     srcs: [
         ":art_module_api_files",
@@ -101,9 +102,8 @@ java_sdk_library {
     system_modules: "none",
     patch_module: "java.base",
 
-    // This jar is packaged as part of the SDK, use -target 8 so that it works
-    // with old JDKs.
-    java_version: "1.8",
+    // Needed as the source uses `sealed` keyword.
+    java_version: "17",
 
     // Don't copy any output files to the dist.
     no_dist: true,
@@ -146,6 +146,7 @@ java_library {
     system_modules: "art-module-intra-core-api-stubs-bootstrap-system-modules",
     sdk_version: "none",
     patch_module: "java.base",
+    jarjar_rules: ":core_lambda_jarjar_rules_files",
 
     // This jar is packaged as part of the SDK, use -target 8 so that it works
     // with old JDKs.

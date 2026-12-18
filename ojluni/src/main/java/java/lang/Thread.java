@@ -420,6 +420,14 @@ public class Thread implements Runnable {
         return t.getVirtualThreadContext();
     }
 
+    /** @hide */
+    @FastNative
+    public static native int acquireThinLockId();
+
+    /** @hide */
+    @FastNative
+    public static native void releaseThinLockId(int id);
+
     /**
      * @hide
      */
@@ -1449,7 +1457,7 @@ public class Thread implements Runnable {
      * @hide
      */
     @ChangeId
-    @EnabledSince(targetSdkVersion = VersionCodes.C)
+    @EnabledSince(targetSdkVersion = VersionCodes.CINNAMON_BUN)
     public static final long OVERRIDDEN_THREAD_START_METHOD = 418924588L;
 
     /**
@@ -1459,12 +1467,13 @@ public class Thread implements Runnable {
      */
     void start(ThreadContainer container) {
         // Android-changed: App compat with overridden Thread.start() method. http://b/418924588
-        if (!isVirtual() && !(VMRuntime.getSdkVersion() >= VersionCodes.C
+        if (!isVirtual() && !(VMRuntime.getSdkVersion() >= VersionCodes.CINNAMON_BUN
                 && Compatibility.isChangeEnabled(Thread.OVERRIDDEN_THREAD_START_METHOD))) {
             synchronized (this) {
-                if (started) {
-                    throw new IllegalThreadStateException();
-                }
+                // Disable this check due to app compat http://b/455404369
+                // if (started) {
+                //    throw new IllegalThreadStateException();
+                // }
 
                 // bind thread to container
                 if (this.container != null)
@@ -1769,7 +1778,7 @@ public class Thread implements Runnable {
         return interrupted;
     }
     */
-    @FastNative
+    @CriticalNative
     public static native boolean interrupted();
 
     // Android-changed: Avoid instance method to clear interrupted status. See #interrupted()
@@ -2770,6 +2779,7 @@ public class Thread implements Runnable {
      *         the specified object.
      * @since 1.4
      */
+    @FastNative
     public static native boolean holdsLock(Object obj);
 
     private static final StackTraceElement[] EMPTY_STACK_TRACE

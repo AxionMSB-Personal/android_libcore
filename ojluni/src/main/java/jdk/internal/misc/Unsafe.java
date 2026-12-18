@@ -2860,7 +2860,7 @@ public final class Unsafe {
             v = getLongVolatile(o, offset);
         // Android-changed: weakCompareAndSetLong not available.
         // } while (!weakCompareAndSetLong(o, offset, v, v + delta));
-        } while (!compareAndSwapLong(o, offset, v, v + delta));
+        } while (!compareAndSetLong(o, offset, v, v + delta));
         return v;
     }
 
@@ -3105,7 +3105,7 @@ public final class Unsafe {
             v = getLongVolatile(o, offset);
         // Android-changed: weakCompareAndSetLongRelease not available.
         // } while (!weakCompareAndSetLongRelease(o, offset, v, newValue));
-        } while (!compareAndSwapLong(o, offset, v, newValue));
+        } while (!compareAndSetLong(o, offset, v, newValue));
         return v;
     }
 
@@ -4009,6 +4009,8 @@ public final class Unsafe {
     public final char getCharUnaligned(Object o, long offset, boolean bigEndian) {
         return convEndian(bigEndian, getCharUnaligned(o, offset));
     }
+    */
+    // END Android-removed: Not used in Android.
 
     /**
      * Stores a value at some byte offset into a given Java object.
@@ -4037,7 +4039,7 @@ public final class Unsafe {
      * @throws RuntimeException No defined exceptions are thrown, not even
      *         {@link NullPointerException}
      * @since 9
-     * /
+     */
     @IntrinsicCandidate
     public final void putLongUnaligned(Object o, long offset, long x) {
         if ((offset & 7) == 0) {
@@ -4170,8 +4172,6 @@ public final class Unsafe {
                      | (toUnsignedInt(i1) << pickPos(8, 8)));
     }
 
-    // BEGIN Android-removed: Not used in Android.
-    /*
     private static byte  pick(byte  le, byte  be) { return BIG_ENDIAN ? be : le; }
     private static short pick(short le, short be) { return BIG_ENDIAN ? be : le; }
     private static int   pick(int   le, int   be) { return BIG_ENDIAN ? be : le; }
@@ -4199,6 +4199,9 @@ public final class Unsafe {
         putInt(o, offset + 0, pick(i0, i1));
         putInt(o, offset + 4, pick(i1, i0));
     }
+
+    // BEGIN Android-removed: Not used in Android.
+    /*
     private void putIntParts(Object o, long offset, short i0, short i1) {
         putShort(o, offset + 0, pick(i0, i1));
         putShort(o, offset + 2, pick(i1, i0));
@@ -4326,87 +4329,5 @@ public final class Unsafe {
     private static native int getArrayBaseOffsetForComponentType(Class component_class);
     @FastNative
     private static native int getArrayIndexScaleForComponentType(Class component_class);
-
-    /**
-     * Performs a compare-and-set operation on an {@code int}
-     * field within the given object.
-     *
-     * @param obj non-{@code null}; object containing the field
-     * @param offset offset to the field within {@code obj}
-     * @param expectedValue expected value of the field
-     * @param newValue new value to store in the field if the contents are
-     * as expected
-     * @return {@code true} if the new value was in fact stored, and
-     * {@code false} if not
-     */
-    @FastNative
-    public native boolean compareAndSwapInt(Object obj, long offset,
-            int expectedValue, int newValue);
-
-    /**
-     * Performs a compare-and-set operation on a {@code long}
-     * field within the given object.
-     *
-     * @param obj non-{@code null}; object containing the field
-     * @param offset offset to the field within {@code obj}
-     * @param expectedValue expected value of the field
-     * @param newValue new value to store in the field if the contents are
-     * as expected
-     * @return {@code true} if the new value was in fact stored, and
-     * {@code false} if not
-     */
-    @FastNative
-    public native boolean compareAndSwapLong(Object obj, long offset,
-            long expectedValue, long newValue);
-
-    /**
-     * Performs a compare-and-set operation on an {@code obj}
-     * field (that is, a reference field) within the given object.
-     *
-     * @param obj non-{@code null}; object containing the field
-     * @param offset offset to the field within {@code obj}
-     * @param expectedValue expected value of the field
-     * @param newValue new value to store in the field if the contents are
-     * as expected
-     * @return {@code true} if the new value was in fact stored, and
-     * {@code false} if not
-     */
-    @FastNative
-    public native boolean compareAndSwapObject(Object obj, long offset,
-            Object expectedValue, Object newValue);
-
-    /**
-     * Lazy set an int field.
-     *
-     * @param obj non-{@code null}; object containing the field
-     * @param offset offset to the field within {@code obj}
-     * @param newValue the value to store
-     */
-    @FastNative
-    public native void putOrderedInt(Object obj, long offset, int newValue);
-
-    /**
-     * Lazy set a long field.
-     *
-     * @param obj non-{@code null}; object containing the field
-     * @param offset offset to the field within {@code obj}
-     * @param newValue the value to store
-     */
-    @FastNative
-    public native void putOrderedLong(Object obj, long offset, long newValue);
-
-    /**
-     * Lazy set an object field.
-     *
-     * @param obj non-{@code null}; object containing the field
-     * @param offset offset to the field within {@code obj}
-     * @param newValue the value to store
-     */
-    @FastNative
-    public native void putOrderedObject(Object obj, long offset,
-            Object newValue);
-
     // END Android-added: Methods added for the Android platform.
-
-
 }

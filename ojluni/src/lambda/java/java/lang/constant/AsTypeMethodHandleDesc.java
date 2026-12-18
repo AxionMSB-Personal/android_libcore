@@ -30,6 +30,9 @@ import java.lang.invoke.MethodHandles;
 import static java.lang.constant.ConstantDescs.BSM_INVOKE;
 import static java.lang.constant.ConstantDescs.CD_MethodHandle;
 
+/**
+ * @hide
+ */
 final class AsTypeMethodHandleDesc extends DynamicConstantDesc<MethodHandle>
         implements MethodHandleDesc {
 

@@ -217,7 +217,7 @@ public final class Class<T> implements java.io.Serializable,
     /**
      * Extra data that only some classes possess. This is allocated lazily as needed.
      */
-    private transient ClassExt extData;
+    private transient volatile ClassExt extData;
 
     /**
      * The interface table (iftable_) contains pairs of a interface class and an array of the
@@ -270,7 +270,7 @@ public final class Class<T> implements java.io.Serializable,
     /**
      * tid used to check for recursive static initializer invocation.
      */
-    private transient int clinitThreadId;
+    private transient int clinitThreadIdOrHash;
 
     /**
      * Class def index from dex file. An index of 65535 indicates that there is no class definition,
@@ -281,10 +281,10 @@ public final class Class<T> implements java.io.Serializable,
 
     /**
      * Class type index from dex file, lazily computed. An index of 65535 indicates that the type
-     * index isn't known. Volatile to avoid double-checked locking bugs.
+     * index isn't known.
      * TODO: really 16bits as type indices are 16bit.
      */
-    private transient volatile int dexTypeIndex;
+    private transient int dexTypeIndex;
 
     /** Number of instance fields that are object references. */
     private transient int numReferenceInstanceFields;
@@ -604,6 +604,13 @@ public final class Class<T> implements java.io.Serializable,
     static native Class<?> classForName(String className, boolean shouldInitialize,
             ClassLoader classLoader) throws ClassNotFoundException;
 
+    public boolean isIdentity() {
+        return !isValue();
+    }
+
+    @FastNative
+    public native boolean isValue();
+
     // Android-removed: Remove unsupported forName(Module, String) method.
     /*
      * Returns the {@code Class} with the given <a href="ClassLoader.html#name">
@@ -852,6 +859,7 @@ public final class Class<T> implements java.io.Serializable,
     @IntrinsicCandidate
     // Android-changed: JNI code can be replaced by simple java code.
     // public native boolean isAssignableFrom(Class<?> cls);
+    @dalvik.annotation.optimization.NeverInline
     public boolean isAssignableFrom(Class<?> cls) {
         if (this == cls) {
             return true;  // Can always assign to things of the same type.
@@ -4557,8 +4565,16 @@ public final class Class<T> implements java.io.Serializable,
     @FastNative
     private native Method getDeclaredMethodInternal(String name, Class<?>[] args);
 
+    ClassExt ensureExtDataPresent() {
+        ClassExt existing = extData;
+        if (existing != null) {
+            return existing;
+        }
+        return ensureExtDataPresent0();
+    }
+
     @FastNative
-    native ClassExt ensureExtDataPresent();
+    private native ClassExt ensureExtDataPresent0();
 
     // Android-changed: Removed SecurityException.
     /**
